@@ -1,0 +1,17 @@
+# Training stack — Linux + CUDA, QLoRA on a single 12 GB GPU (RTX 5070).
+# Versions are what this project was built and verified against.
+
+torch==2.11.0          # install the +cuXXX build from the PyTorch CUDA index for your platform
+transformers==5.5.0
+trl==0.24.0
+peft==0.19.1
+datasets==4.3.0
+bitsandbytes>=0.43     # 4-bit NF4 quantisation (the "Q" in QLoRA)
+accelerate>=0.34
+
+# Notes:
+# - Gemma-2 (SEA-LION's base) REQUIRES attn_implementation="eager" for logit
+#   softcapping. This is set in code. See docs/engineering-log.md for why it matters.
+# - unsloth is deliberately NOT used — it silently corrupted the Gemma-2 forward
+#   pass on this stack. Full write-up in docs/engineering-log.md.
+# - The eval UI (src/chat_server.py) is stdlib-only (http.server) — no extra deps.

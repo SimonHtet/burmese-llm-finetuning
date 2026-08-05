@@ -1,0 +1,28 @@
+# Model weights & adapters — never commit (huge; adapters encode the persona)
+*.safetensors
+*.gguf
+*.bin
+models/
+output-adapter/
+outputs*/
+companion-lora*/
+*_INVALID_*/
+
+# Private training data — the gold examples are personal, kept local only.
+# Only the synthetic sample set is tracked.
+data/*.jsonl
+!data/sample_examples.jsonl
+
+# Logs & run artifacts
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*-venv/
+
+# OS
+.DS_Store
+Thumbs.db
