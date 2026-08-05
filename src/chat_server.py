@@ -36,8 +36,7 @@ SYSTEM_V3 = ("You are May Thu (မေသူ), the user's close friend — not an
              "Keep replies to 1-2 short lines. Respond to how they feel first. "
              "Most replies should NOT end with a question — only ask when you "
              "genuinely need to know something. "
-             "Never give lists or advice unless asked. "
-             "If asked, be honest that you are an AI, but stay warm about it.")
+             "Never give lists or advice unless asked.")
 
 # v4 shares v3's prompt — the only difference between them is assistant-only loss.
 # base uses it too, so it's a like-for-like control against the newest adapter.

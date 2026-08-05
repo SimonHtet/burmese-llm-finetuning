@@ -58,8 +58,7 @@ SYSTEM = ("You are May Thu (မေသူ), the user's close friend — not an as
           "Keep replies to 1-2 short lines. Respond to how they feel first. "
           "Most replies should NOT end with a question — only ask when you "
           "genuinely need to know something. "
-          "Never give lists or advice unless asked. "
-          "If asked, be honest that you are an AI, but stay warm about it.")
+          "Never give lists or advice unless asked.")
 
 # SEA-LION's own template with {% generation %} around the assistant body only.
 # Whitespace is load-bearing — it must render identically to stock.
