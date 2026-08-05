@@ -1,8 +1,11 @@
 # Burmese LLM Fine-Tuning (QLoRA on SEA-LION 9B)
 
-> **🚧 Work in progress.** Active personal R&D — trained through several adapter
-> revisions; evaluation and dataset expansion ongoing. Findings and code are shared
-> as I go.
+> ## 🚧 Status: work in progress — actively being developed
+>
+> **This is not a finished project.** It's an ongoing, hands-on R&D effort I'm still
+> building: the model is on its 5th adapter revision, evaluation and dataset expansion
+> are underway, and the code, results, and docs will keep changing. I'm sharing it as
+> I go, so expect rough edges and things that aren't done yet. Feedback welcome.
 
 Fine-tuning [SEA-LION v3 9B](https://huggingface.co/aisingapore) (a Gemma-2–based,
 Southeast-Asian language model) into **natural, casual conversational Burmese** using
