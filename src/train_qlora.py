@@ -7,7 +7,7 @@
 # New in the dataset, driven by Simon's v4 transcript on 2026-07-31:
 #   - data/tone_batch3.jsonl: 12 examples. Six respond to distress WITHOUT
 #     laughing — v4 replied to "ဒီနေ့အရမ်းပင်ပန်းတယ်" with "ဟားဟား", the worst
-#     failure mode for a companion product. Most are one short clause, to push
+#     failure mode for a warm conversational model. Most are one short clause, to push
 #     back on the length creep that appeared as conversations got longer.
 #   - identity_batch2.jsonl: the line "ငါက ပရိုဂရမ်တစ်ခုပါ" was rewritten. It had
 #     taught the model that its hobby is reading "a program", which leaked into
@@ -179,7 +179,7 @@ trainer = SFTTrainer(
         gradient_checkpointing      = True,
         gradient_checkpointing_kwargs = {"use_reentrant": False},
         seed                        = 42,
-        output_dir                  = "outputs-v5",
+        output_dir                  = "outputs",
         save_strategy               = "no",
         report_to                   = "none",
     ),

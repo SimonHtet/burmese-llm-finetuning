@@ -4,10 +4,10 @@
 # prompt and the Burmese user turn contribute to the loss too. If the assistant
 # share is small, the model has been spending most of its capacity learning to
 # reproduce prompts rather than to answer.
-source /home/simon/burmese-venv/bin/activate
-cd /mnt/e/claude/burmese-companion
+source .venv/bin/activate          # activate your environment
+cd "$(dirname "$0")/.."            # run from repo root
 python - <<'PY'
-import json
+import os, json
 from transformers import AutoTokenizer
 
 SYSTEM = ("You are May Thu (မေသူ), the user's close friend — not an assistant. "
@@ -19,7 +19,7 @@ SYSTEM = ("You are May Thu (မေသူ), the user's close friend — not an as
           "Never give lists or advice unless asked. "
           "If asked, be honest that you are an AI, but stay warm about it.")
 
-tok = AutoTokenizer.from_pretrained("/mnt/e/claude/models/train model")
+tok = AutoTokenizer.from_pretrained(os.environ["BASE_MODEL"])
 
 rows = []
 for f in ["data/train_batch1.jsonl", "data/identity_batch2.jsonl"]:

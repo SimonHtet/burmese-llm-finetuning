@@ -5,10 +5,11 @@
 # specific ways -- it parrots the နော်/လေ/ဟာ/ကွာ list as literal vocabulary, and
 # it recites the persona description instead of adopting it. So we vary
 # (a) instruction language and (b) whether particles are listed explicitly.
+import os
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 
-M   = "/mnt/e/claude/models/train model"
+M   = os.environ["BASE_MODEL"]      # path to local SEA-LION v3 9B
 OUT = "prompt_variants.txt"
 
 VARIANTS = {

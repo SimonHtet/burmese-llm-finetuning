@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Two tics are visible in Simon's live transcript:
+# Two tics are visible in the live transcript:
 #   1. EVERY reply refers back to နင် (you) — suspected dataset tic
 #   2. it invented a name (စတီဗန်း / "Steven") when asked
 # Check both against the 50 training examples. Counts only to the console;
 # Burmese goes to a file, since the terminal can't shape it.
-source /home/simon/burmese-venv/bin/activate
-cd /mnt/e/claude/burmese-companion
+source .venv/bin/activate          # activate your environment
+cd "$(dirname "$0")/.."            # run from repo root
 python - <<'PY'
 import json, re
 

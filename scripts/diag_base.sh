@@ -2,12 +2,13 @@
 # Does the BASE model work at all under plain transformers + bnb 4-bit,
 # with NO unsloth in the process? Isolates unsloth's Gemma2 patching from
 # bitsandbytes-on-Blackwell as the cause of the garbage output.
-cd /mnt/e/claude/burmese-companion
-/home/simon/burmese-venv/bin/python - <<'PY' 2>&1 | grep -vE "it/s|s/it"
+cd "$(dirname "$0")/.."            # run from repo root
+python - <<'PY' 2>&1 | grep -vE "it/s|s/it"
+import os
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 
-M = "/mnt/e/claude/models/train model"
+M = os.environ["BASE_MODEL"]        # path to local SEA-LION v3 9B
 tok = AutoTokenizer.from_pretrained(M)
 
 # Gemma2 needs eager attention for attn_logit_softcapping to be applied at all.

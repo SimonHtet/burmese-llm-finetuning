@@ -5,7 +5,7 @@
 models/
 output-adapter/
 outputs*/
-companion-lora*/
+adapter-v*/
 *_INVALID_*/
 
 # Private training data — the gold examples are personal, kept local only.

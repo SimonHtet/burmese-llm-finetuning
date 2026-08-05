@@ -8,12 +8,13 @@
 # D_english is used for BOTH arms. The question is narrow: does SFT improve Burmese
 # naturalness *within an already-correct register*? Comparing against the old broken
 # Burmese prompt would just re-measure something already known.
+import os
 import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 from peft import PeftModel
 
-M       = "/mnt/e/claude/models/train model"
-ADAPTER = "companion-lora-v2"
+M       = os.environ.get("BASE_MODEL", "/path/to/Gemma-SEA-LION-v3-9B-IT")
+ADAPTER = os.environ.get("ADAPTER", "output-adapter")
 OUT     = "eval_v2.txt"
 
 SYSTEM = ("You are the user's close friend, not an assistant. Reply in casual, "
@@ -25,7 +26,7 @@ PROMPTS = [
     "ဒီနေ့ အလုပ်မှာ ပင်ပန်းလိုက်တာ",   # venting about work
     "စိတ်ညစ်နေတယ်",                   # emotional — the hardest one for the base
     "နင်ကော ဘာလုပ်နေလဲ",              # in-domain: close to a training example
-    "ည ၂ နာရီထိုးပြီ မအိပ်ရသေးဘူး",    # out-of-domain, still companion-shaped
+    "ည ၂ နာရီထိုးပြီ မအိပ်ရသေးဘူး",    # out-of-domain, still in-register
 ]
 
 tok = AutoTokenizer.from_pretrained(M)
@@ -63,7 +64,7 @@ with open(OUT, "w", encoding="utf-8") as f:
     def w(s=""):
         print(s, flush=True); f.write(s + "\n"); f.flush()
 
-    w("A/B: base vs companion-lora-v2 — D_english system prompt on both sides, seed 42")
+    w("A/B: base vs fine-tuned adapter — English system prompt on both sides, seed 42")
 
     for p in PROMPTS:
         w("\n" + "=" * 70)

@@ -1,4 +1,4 @@
-# chat_server.py — browser chat UI for the Burmese companion adapters.
+# chat_server.py — browser chat UI for the Burmese fine-tune adapters.
 #
 # WHY THIS EXISTS: Windows Terminal does not do complex-script shaping, so
 # Burmese is unreadable in a console REPL regardless of font. Browsers shape it
@@ -13,7 +13,8 @@
 # mismatch rather than the adapter. Train the way you run.
 #
 # Stdlib only — no fastapi/uvicorn/flask needed, nothing to install.
-#   wsl -d Ubuntu -- bash /mnt/e/claude/burmese-companion/run_chat_server.sh
+#   python src/chat_server.py       (from repo root, with BASE_MODEL set)
+import os
 import json
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -22,7 +23,7 @@ import torch
 from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
 from peft import PeftModel
 
-M    = "/mnt/e/claude/models/train model"
+M    = os.environ.get("BASE_MODEL", "/path/to/Gemma-SEA-LION-v3-9B-IT")
 PORT = 8000
 
 SYSTEM_V2 = ("You are the user's close friend, not an assistant. Reply in casual, "
@@ -57,10 +58,10 @@ model = AutoModelForCausalLM.from_pretrained(
     dtype               = torch.bfloat16,
     device_map          = "cuda:0",
 )
-model = PeftModel.from_pretrained(model, "companion-lora-v2", adapter_name="v2")
-model.load_adapter("companion-lora-v3", adapter_name="v3")
-model.load_adapter("companion-lora-v4", adapter_name="v4")
-model.load_adapter("companion-lora-v5", adapter_name="v5")
+model = PeftModel.from_pretrained(model, "adapter-v2", adapter_name="v2")
+model.load_adapter("adapter-v3", adapter_name="v3")
+model.load_adapter("adapter-v4", adapter_name="v4")
+model.load_adapter("adapter-v5", adapter_name="v5")
 model.eval()
 
 gpu_lock = threading.Lock()      # one GPU — serialise generation
@@ -95,7 +96,7 @@ def generate(msgs, temp, mode):
 PAGE = """<!doctype html>
 <html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Burmese Companion — v2 vs v3</title>
+<title>Burmese LLM — A/B</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -135,7 +136,7 @@ PAGE = """<!doctype html>
   .thinking { opacity:.5; font-style:italic; font-family:system-ui,sans-serif; }
 </style></head><body><div class="wrap">
 <header>
-  <h1>Burmese Companion</h1>
+  <h1>Burmese LLM</h1>
   <select id="mode">
     <option value="v5" selected>v5 (+tone data)</option>
     <option value="v4">v4</option>
