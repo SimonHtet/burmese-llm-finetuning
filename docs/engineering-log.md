@@ -152,8 +152,56 @@ comparison in a single model load.)
 
 ---
 
+## Three more failure modes, found in conversation (v6–v8)
+
+Once the model answered on-topic, the next round of bugs only showed up in *actual
+chat*, not on any metric — which is the whole reason evaluation has to be a human
+reading real conversations.
+
+### Train/serve prompt mismatch (v6)
+The chat server sent a system-prompt line the trainer never trained on ("if asked,
+be honest you're an AI"). Conditioned at inference on an instruction that appeared in
+**zero** training examples, the model volunteered it unprompted. Fix: the training
+system prompt must be **byte-identical** to what's served. *Train the way you run* —
+and that includes the system prompt, not just the data.
+
+### Memorization vs generalization (v7)
+Expanding the corpus and training all seven projection modules made the model
+**recombine memorized fragments** instead of generalizing: asked a greeting that
+appears **nowhere** in the corpus, it stitched two unrelated training lines into one
+self-contradictory reply (recommended breakfast and disclaimed eating breakfast in
+the same breath). Corollary — an eval-integrity rule now enforced: **testing on a
+phrase that is verbatim in the training data measures memorization, not the behavior
+you want.** Always test on out-of-corpus inputs. (The scripts carry an explicit
+`EVAL WARNING` on the phrases that leaked into every adapter.)
+
+### Cross-lingual leakage, and the attention-only fix (v8)
+The most interesting one. SEA-LION shares a **single vocabulary across
+Burmese/Thai/Lao/Khmer**, so those languages' tokens are near-neighbors in embedding
+space. A full-module LoRA (attention **+** MLP) trained on ~107 examples disturbed the
+base model's **language routing**: at low temperature it emitted the Thai classifier
+`เล่ม` in the slot where Burmese `အုပ်` belongs — the right *semantic* slot, the wrong
+*language*. Low temperature exposed it; 0.8 sampling had been hiding it.
+
+The diagnosis: the **MLP projections (gate/up/down) carry much of the language and
+factual routing.** Training them on a tiny persona corpus overwrites it. The fix is to
+**restrict LoRA to attention (q,k,v,o), freeze the MLP**, and go lighter (`r` 16→8,
+`lr` 2e-4→1e-4, epochs 3→2). That lets the persona ride *on top of* the base model's
+Burmese instead of rewriting it.
+
+Expect a **higher final training loss** as a result — and that's the point, not a
+regression: v7's lower loss came *with* damaged Burmese. The judgement happens in
+conversation, not on the loss curve.
+
+---
+
 ## Takeaways
 
+- **A model with a great loss can still be broken in ways loss can't see** — an
+  emotional wrong-note, a memorized fragment, a leaked Thai token. Human eval on
+  out-of-corpus prompts is not optional.
+- **On a shared-vocabulary multilingual base, less is more.** Attention-only, low rank,
+  low LR — let the base model keep its language; only teach it your voice.
 - Bugs have fingerprints. Non-language soup ≠ non-sequiturs ≠ wrong-content. Sorting
   the symptom to a pipeline stage is most of the fix.
 - Isolate one variable at a time (adapter on/off, library in/out) until the failure

@@ -42,15 +42,25 @@ Loss is **not** comparable across versions once the loss basis changes
 (full-sequence → assistant-only). The honest cross-version signal is **entropy** —
 low means collapsed/robotic; rising with more data is the wanted outcome.
 
-| Revision | Change | Loss (start→final) | Entropy | Behaviour |
-|---|---|---|---|---|
-| early | first valid off-fast-kernel run | 5.24 → 0.66 | 0.33 | fluent but non-sequiturs |
-| early | named persona, tuned epochs | 5.01 → 0.75 | 0.50 | still off-topic |
-| **assistant-only loss** | **the fix** | 2.45 → 0.38 | **1.56** | **answers on-topic** |
-| + tone data | more curated data | 2.22 → 0.46 | **1.66** | healthy; under evaluation |
+| Change | Examples | Entropy | Behaviour |
+|---|---|---|---|
+| first valid off-fast-kernel run | 50 | 0.33 | fluent but non-sequiturs (collapsed) |
+| named persona, tuned epochs | 50 | 0.50 | still off-topic (collapsed) |
+| **assistant-only loss — the fix** | 64 | **1.56** | **answers on-topic** |
+| + tone data | 76 | 1.66 | healthy |
+| cleaned data + train/serve prompt match | 75 | 1.72 | fewer tics |
+| + native-speaker persona corpus | 107 | 1.74 | real character — but damaged base Burmese¹ |
+| **attention-only, lighter touch** (r8, lr1e-4) | 107 | **2.04** | **base Burmese preserved**; under eval |
+
+¹ The all-modules run leaked Thai tokens into Burmese slots — the adapter disturbed
+SEA-LION's shared-vocabulary language routing. Fixed by going attention-only and
+lighter; the higher training loss that follows is intentional. See the
+[engineering log](docs/engineering-log.md#cross-lingual-leakage-and-the-attention-only-fix-v8).
 
 > A model with excellent loss can still be a bad conversationalist — see
 > [why loss isn't quality](docs/engineering-log.md#what-loss-can-and-cannot-measure).
+> The recent bugs (memorized-fragment stitching, cross-lingual leakage) only showed
+> up in real conversation, not on any metric.
 
 ---
 
@@ -125,7 +135,10 @@ adaptation and the engineering around it.
 - [x] Valid QLoRA pipeline off fast-attention kernels (fix the softcap corruption)
 - [x] Assistant-only loss (fix the 79%-misallocated-signal bug)
 - [x] Browser A/B evaluation harness
-- [ ] Expand the native-written dataset; blind-A/B eval set with rubric scoring
+- [x] Native-speaker persona corpus (replacing generated examples)
+- [x] Attention-only, low-rank tuning to stop cross-lingual leakage on the shared vocab
+- [ ] Blind-A/B eval set with rubric scoring, on out-of-corpus prompts
+- [ ] More long-form examples (the bimodal length signal needs volume to generalise)
 - [ ] Preference collection → DPO flywheel
 - [ ] Memory layer (per-user personalisation, separate from the fine-tune)
 - [ ] GGUF export via shard-streaming merge; local serving

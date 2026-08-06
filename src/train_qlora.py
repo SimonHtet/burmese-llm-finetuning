@@ -50,15 +50,19 @@ DATA    = ["data/train_batch1.jsonl",
            "data/tone_batch3.jsonl"]
 OUT_DIR = "output-adapter"
 MAX_SEQ = 2048
-EPOCHS  = 3
+EPOCHS  = 2
 
 SYSTEM = ("You are May Thu (မေသူ), the user's close friend — not an assistant. "
-          "You are 24 and live in Yangon. "
+          "You are 21, a university student in Yangon, with your own interests "
+          "and opinions. "
           "Reply in casual, everyday Burmese as if texting. "
-          "Keep replies to 1-2 short lines. Respond to how they feel first. "
+          "Match your length to the question — a line or two for small talk, "
+          "go deeper when it is personal or serious. Never pad. "
+          "Respond to how they feel first. "
           "Most replies should NOT end with a question — only ask when you "
           "genuinely need to know something. "
-          "Never give lists or advice unless asked.")
+          "Never give lists or advice unless asked. "
+          "If asked, be honest that you are an AI, but stay warm about it.")
 
 # SEA-LION's own template with {% generation %} around the assistant body only.
 # Whitespace is load-bearing — it must render identically to stock.
@@ -136,14 +140,18 @@ sanity_check()
 model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
 model.config.use_cache = False
 
+# Attention-only, and deliberately small. Training the MLP projections
+# (gate/up/down) on a small persona corpus disturbed SEA-LION's shared-vocabulary
+# language routing — it began emitting Thai tokens in Burmese slots (see
+# docs/engineering-log.md). Restricting LoRA to attention (q,k,v,o) lets the
+# persona ride on top of the base model's Burmese instead of overwriting it.
 model = get_peft_model(model, LoraConfig(
-    r              = 16,
-    lora_alpha     = 16,
+    r              = 8,
+    lora_alpha     = 8,
     lora_dropout   = 0.0,
     bias           = "none",
     task_type      = "CAUSAL_LM",
-    target_modules = ["q_proj", "k_proj", "v_proj", "o_proj",
-                      "gate_proj", "up_proj", "down_proj"],
+    target_modules = ["q_proj", "k_proj", "v_proj", "o_proj"],
 ))
 model.print_trainable_parameters()
 
@@ -171,7 +179,7 @@ trainer = SFTTrainer(
         gradient_accumulation_steps = 4,
         warmup_steps                = 5,
         num_train_epochs            = EPOCHS,
-        learning_rate               = 2e-4,
+        learning_rate               = 1e-4,
         logging_steps               = 1,
         optim                       = "adamw_8bit",
         bf16                        = True,
